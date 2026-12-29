@@ -14,8 +14,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/user_cases/rss.xml" title="Apache SeaTunnel RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/user_cases/atom.xml" title="Apache SeaTunnel Atom Feed"><link rel="stylesheet" href="/assets/css/styles.b6883277.css">
-<link rel="preload" href="/assets/js/runtime~main.4dc4f0c1.js" as="script">
-<link rel="preload" href="/assets/js/main.0db057de.js" as="script">
+<link rel="preload" href="/assets/js/runtime~main.c4eb9f95.js" as="script">
+<link rel="preload" href="/assets/js/main.2d406a22.js" as="script">
 </head>
 <body class="navigation-with-keyboard">
 <script>!function(){function t(t){document.documentElement.setAttribute("data-theme",t)}var e=function(){var t=null;try{t=new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}return t}()||function(){var t=null;try{t=localStorage.getItem("theme")}catch(t){}return t}();t(null!==e?e:"light")}(),document.documentElement.setAttribute("data-announcement-bar-initially-dismissed",function(){try{return"true"===localStorage.getItem("docusaurus.announcement.dismiss")}catch(t){}return!1}())</script><div id="__docusaurus">
@@ -296,10 +296,14 @@ configuration with a properly configured trust store.</li></ul></li></ul><h3 cla
 silently passing and failing only at runtime. Affected options: <code>split.num</code>,
 <code>vector.dimension</code> and <code>binary.vector.dimension</code> must be &gt; 0; <code>row.num</code>,
 <code>split.read-interval</code>, <code>map.size</code>, <code>array.size</code>, <code>bytes.length</code> and <code>string.length</code> must be<blockquote><p>= 0; <code>tinyint.min/max</code>, <code>smallint.min/max</code>, <code>int.min/max</code>, <code>bigint.min/max</code>,
-<code>float.min/max</code>, <code>double.min/max</code> and <code>vector.float.min/max</code> must satisfy min &lt;= max.
+<code>float.min/max</code>, <code>double.min/max</code> and <code>vector.float.min/max</code> must satisfy <code>min &lt;= max</code>.
 Note that <code>row.num = 0</code> (empty source) is still valid. Existing jobs that set invalid
 values and previously ran successfully will now fail fast at startup with a validation
-error.</p></blockquote></li></ul><h3 class="anchor anchorWithStickyNavbar_LWe7" id="sql-numeric-predicate-precision">SQL Numeric Predicate Precision<a href="#sql-numeric-predicate-precision" class="hash-link" aria-label="Direct link to SQL Numeric Predicate Precision" title="Direct link to SQL Numeric Predicate Precision">​</a></h3><ul><li><strong>Behavior change: exact numeric operands no longer compare through <code>double</code></strong><ul><li><strong>Affected component</strong>: <code>seatunnel-transforms-v2</code>, <code>Sql</code> transform (<code>ZETA</code> and <code>INTERNAL</code>).</li><li><strong>Description</strong>: Comparisons and <code>IN</code>/<code>NOT IN</code> checks preserve precision when both
+error.</p></blockquote></li><li>Before generating rows, FakeSource now rejects <code>null</code> or out-of-range values in
+<code>tinyint.template</code> (<code>[-128, 127]</code>) and <code>smallint.template</code> (<code>[-32768, 32767]</code>).
+An empty list (<code>[]</code>) now fails validation in <code>template</code> mode but still uses the configured
+range in explicit or default <code>range</code> mode. To migrate, remove the template and use <code>range</code>
+mode, or supply a non-empty list of integers within the inclusive bounds.</li></ul><h3 class="anchor anchorWithStickyNavbar_LWe7" id="sql-numeric-predicate-precision">SQL Numeric Predicate Precision<a href="#sql-numeric-predicate-precision" class="hash-link" aria-label="Direct link to SQL Numeric Predicate Precision" title="Direct link to SQL Numeric Predicate Precision">​</a></h3><ul><li><strong>Behavior change: exact numeric operands no longer compare through <code>double</code></strong><ul><li><strong>Affected component</strong>: <code>seatunnel-transforms-v2</code>, <code>Sql</code> transform (<code>ZETA</code> and <code>INTERNAL</code>).</li><li><strong>Description</strong>: Comparisons and <code>IN</code>/<code>NOT IN</code> checks preserve precision when both
 evaluated operands are integral or <code>DECIMAL</code>, including comparisons in searched
 and simple <code>CASE</code> expressions. For example, <code>BIGINT</code> <code>9007199254740993</code> no longer
 equals the integer literal <code>9007199254740992</code>.</li><li><strong>Impact</strong>: Filters can select different rows, and <code>CASE</code> expressions can choose
@@ -431,7 +435,7 @@ rounded <code>TINYINT</code> no longer fits its own type, cast the argument to a
                     <a href="https://github.com/apache/seatunnel" target="_blank" title="GitHub" style="margin-left: 20px;"><svg t="1644553223000" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6156" width="36" height="36"><path d="M512 12.64c-282.752 0-512 229.216-512 512 0 226.208 146.72 418.144 350.144 485.824 25.6 4.736 35.008-11.104 35.008-24.64 0-12.192-0.48-52.544-0.704-95.328-142.464 30.976-172.512-60.416-172.512-60.416-23.296-59.168-56.832-74.912-56.832-74.912-46.464-31.776 3.52-31.136 3.52-31.136 51.392 3.616 78.464 52.768 78.464 52.768 45.664 78.272 119.776 55.648 148.992 42.56 4.576-33.088 17.856-55.68 32.512-68.48-113.728-12.928-233.28-56.864-233.28-253.024 0-55.904 20-101.568 52.768-137.44-5.312-12.896-22.848-64.96 4.96-135.488 0 0 43.008-13.76 140.832 52.48a491.296 491.296 0 0 1 128.16-17.248c43.488 0.192 87.328 5.888 128.256 17.248 97.728-66.24 140.64-52.48 140.64-52.48 27.872 70.528 10.336 122.592 5.024 135.488 32.832 35.84 52.704 81.536 52.704 137.44 0 196.64-119.776 239.936-233.792 252.64 18.368 15.904 34.72 47.04 34.72 94.816 0 68.512-0.608 123.648-0.608 140.512 0 13.632 9.216 29.6 35.168 24.576C877.472 942.624 1024 750.784 1024 524.64c0-282.784-229.248-512-512-512z" p-id="6157" fill="#909094"></path></svg></a> 
                 </div>
             <div></div></div></div></div></div></footer></div>
-<script src="/assets/js/runtime~main.4dc4f0c1.js"></script>
-<script src="/assets/js/main.0db057de.js"></script>
+<script src="/assets/js/runtime~main.c4eb9f95.js"></script>
+<script src="/assets/js/main.2d406a22.js"></script>
 </body>
 </html>
